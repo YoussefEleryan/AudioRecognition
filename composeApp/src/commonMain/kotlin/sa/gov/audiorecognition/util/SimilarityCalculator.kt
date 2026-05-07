@@ -20,14 +20,4 @@ object SimilarityCalculator {
         return if (denominator == 0.0) 0.0 else dotProduct / denominator
     }
 
-    fun euclideanDistance(vectorA: List<Double>, vectorB: List<Double>): Double {
-        if (vectorA.size != vectorB.size || vectorA.isEmpty()) return Double.MAX_VALUE
-
-        var sum = 0.0
-        for (i in vectorA.indices) {
-            val diff = vectorA[i] - vectorB[i]
-            sum += diff * diff
-        }
-        return sqrt(sum)
-    }
 }
