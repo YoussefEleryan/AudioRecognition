@@ -5,7 +5,9 @@ This POC uses **Cosine Similarity** to compare MFCC (Mel Frequency Cepstral Coef
 ## Current Configuration
 - **Algorithm:** Cosine Similarity
 - **Default Threshold:** `0.80`
-- **Feature Vector Size:** 13 (Averaged across all frames)
+- **Feature Vector Size:** 13 (Averaged across all voiced frames)
+- **Audio Format:** PCM WAV (44.1kHz, 16-bit, Mono)
+- **Voice Activity Detection:** Enabled (RMS threshold 0.005)
 
 ## How to Tune the Threshold
 
