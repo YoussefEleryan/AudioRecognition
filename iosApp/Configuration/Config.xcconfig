@@ -1,0 +1,7 @@
+TEAM_ID=
+
+PRODUCT_NAME=AudioRecognition
+PRODUCT_BUNDLE_IDENTIFIER=sa.gov.audiorecognition.AudioRecognition$(TEAM_ID)
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=1.0

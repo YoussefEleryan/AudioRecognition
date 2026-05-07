@@ -1,0 +1,19 @@
+CREATE TABLE Person (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    mfccVector TEXT NOT NULL,
+    recordedAt INTEGER NOT NULL
+);
+
+insertPerson:
+INSERT INTO Person(name, mfccVector, recordedAt)
+VALUES (?, ?, ?);
+
+selectAllPeople:
+SELECT * FROM Person;
+
+deletePerson:
+DELETE FROM Person WHERE id = ?;
+
+selectPersonById:
+SELECT * FROM Person WHERE id = ?;
