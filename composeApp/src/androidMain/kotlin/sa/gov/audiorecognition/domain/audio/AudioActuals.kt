@@ -33,27 +33,40 @@ class AndroidAudioRecorder : AudioRecorder {
     private var outputFilePath: String? = null
 
     override fun startRecording() {
-        val file = File(appContext.cacheDir, "recording_${System.currentTimeMillis()}.wav")
-        outputFilePath = file.absolutePath
+        try {
+            // Ensure any previous recorder is released
+            recorder?.release()
+            
+            val file = File(appContext.cacheDir, "recording_${System.currentTimeMillis()}.3gp")
+            outputFilePath = file.absolutePath
 
-        recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            MediaRecorder(appContext)
-        } else {
-            MediaRecorder()
-        }.apply {
-            setAudioSource(MediaRecorder.AudioSource.MIC)
-            setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP) // Using 3GPP for simplicity in POC
-            setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB)
-            setOutputFile(outputFilePath)
-            prepare()
-            start()
+            recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                MediaRecorder(appContext)
+            } else {
+                MediaRecorder()
+            }.apply {
+                setAudioSource(MediaRecorder.AudioSource.MIC)
+                setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP)
+                setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB)
+                setOutputFile(outputFilePath)
+                prepare()
+                start()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            recorder = null
         }
     }
 
     override fun stopRecording(): String? {
-        recorder?.apply {
-            stop()
-            release()
+        try {
+            recorder?.apply {
+                stop()
+                release()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            recorder?.release()
         }
         recorder = null
         return outputFilePath
