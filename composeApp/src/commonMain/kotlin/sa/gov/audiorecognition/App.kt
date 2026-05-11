@@ -5,22 +5,26 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import sa.gov.audiorecognition.data.db.DriverFactory
-import sa.gov.audiorecognition.data.db.PersonRepository
-import sa.gov.audiorecognition.domain.audio.MFCCExtractor
-import sa.gov.audiorecognition.domain.audio.getAudioRecorder
-import sa.gov.audiorecognition.domain.usecase.RecognizeVoiceUseCase
-import sa.gov.audiorecognition.domain.usecase.SavePersonUseCase
+import sa.gov.audiorecognition.data.db.SpeakerRepository
+import sa.gov.audiorecognition.domain.audio.*
+import sa.gov.audiorecognition.domain.usecase.EnrollSpeakerUseCase
 import sa.gov.audiorecognition.ui.AddPersonScreen
 import sa.gov.audiorecognition.ui.PeopleListScreen
 import sa.gov.audiorecognition.ui.RecognizeScreen
 
 @Composable
 fun App(driverFactory: DriverFactory) {
-    val repository = remember { PersonRepository(driverFactory) }
-    val mfccExtractor = remember { MFCCExtractor() }
-    val audioRecorder = remember { getAudioRecorder() }
-    val savePersonUseCase = remember { SavePersonUseCase(repository, mfccExtractor) }
-    val recognizeVoiceUseCase = remember { RecognizeVoiceUseCase(repository, mfccExtractor) }
+    // In a real app, you would load this from resources/assets
+    // val modelBytes = useResource("model.onnx") { it.readBytes() }
+    val modelBytes = remember { ByteArray(0) } // Placeholder
+    
+    val repository = remember { SpeakerRepository(driverFactory) }
+    val model = remember { NativeSpeakerEmbeddingModel(modelBytes) }
+    val matcher = remember { SpeakerMatcher(repository) }
+    val audioSource = remember { getAudioSource() }
+    
+    val enrollUseCase = remember { EnrollSpeakerUseCase(repository, model) }
+    val processor = remember { StreamingAudioProcessor(model, matcher) }
 
     var currentScreen by remember { mutableStateOf("list") }
 
@@ -29,20 +33,18 @@ fun App(driverFactory: DriverFactory) {
             when (currentScreen) {
                 "list" -> PeopleListScreen(
                     repository = repository,
-                    onAddPerson = { currentScreen = "add" },
+                    onAddSpeaker = { currentScreen = "add" },
                     onRecognize = { currentScreen = "recognize" }
                 )
                 "add" -> AddPersonScreen(
-                    audioRecorder = audioRecorder,
-                    onSave = { name, path ->
-                        savePersonUseCase.execute(name, path)
-                        currentScreen = "list"
-                    },
+                    audioSource = audioSource,
+                    enrollUseCase = enrollUseCase,
+                    onSuccess = { currentScreen = "list" },
                     onCancel = { currentScreen = "list" }
                 )
                 "recognize" -> RecognizeScreen(
-                    audioRecorder = audioRecorder,
-                    recognizeUseCase = recognizeVoiceUseCase,
+                    audioSource = audioSource,
+                    processor = processor,
                     onBack = { currentScreen = "list" }
                 )
             }

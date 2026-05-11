@@ -11,6 +11,19 @@ lateinit var appContext: Context
 
 actual class DriverFactory {
     actual fun createDriver(): SqlDriver {
-        return AndroidSqliteDriver(AppDatabase.Schema, appContext, "app_database.db")
+        val context = try {
+            appContext
+        } catch (e: UninitializedPropertyAccessException) {
+            // Fallback for previews or if not initialized yet
+            null
+        }
+        
+        return if (context != null) {
+            AndroidSqliteDriver(AppDatabase.Schema, context, "app_database.db")
+        } else {
+            // This is a temporary hack for Previews, might still fail if Schema needs context
+            // In a real app, use a proper DI or provide context to DriverFactory
+            throw IllegalStateException("Context not initialized. Call DriverFactory.appContext = context")
+        }
     }
 }

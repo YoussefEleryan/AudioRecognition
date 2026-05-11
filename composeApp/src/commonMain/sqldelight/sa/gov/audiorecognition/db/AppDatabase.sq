@@ -1,19 +1,18 @@
-CREATE TABLE Person (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+CREATE TABLE Speaker (
+    id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
-    mfccVector TEXT NOT NULL,
-    recordedAt INTEGER NOT NULL
+    embedding TEXT NOT NULL
 );
 
-insertPerson:
-INSERT INTO Person(name, mfccVector, recordedAt)
+insertSpeaker:
+INSERT INTO Speaker(id, name, embedding)
 VALUES (?, ?, ?);
 
-selectAllPeople:
-SELECT * FROM Person;
+selectAllSpeakers:
+SELECT * FROM Speaker;
 
-deletePerson:
-DELETE FROM Person WHERE id = ?;
+deleteSpeaker:
+DELETE FROM Speaker WHERE id = ?;
 
-selectPersonById:
-SELECT * FROM Person WHERE id = ?;
+selectSpeakerById:
+SELECT * FROM Speaker WHERE id = ?;

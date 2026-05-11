@@ -1,12 +1,8 @@
 package sa.gov.audiorecognition.domain.audio
 
-interface AudioRecorder {
-    fun startRecording()
-    fun stopRecording(): String? // returns file path or null
+interface AudioSource {
+    fun start(onAudioChunk: (FloatArray) -> Unit)
+    fun stop()
 }
 
-expect fun getAudioRecorder(): AudioRecorder
-
-expect class MFCCExtractor() {
-    fun extract(filePath: String): List<Double>
-}
+expect fun getAudioSource(): AudioSource

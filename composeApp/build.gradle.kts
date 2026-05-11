@@ -34,6 +34,7 @@ kotlin {
             implementation(libs.sqlDelight.androidDriver)
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.tarsosDSP)
+            implementation(libs.onnxruntime.android)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)

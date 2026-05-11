@@ -6,51 +6,62 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import sa.gov.audiorecognition.data.db.PersonRepository
-import sa.gov.audiorecognition.data.model.Person
+import sa.gov.audiorecognition.data.db.SpeakerRepository
+import sa.gov.audiorecognition.domain.model.SpeakerProfile
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PeopleListScreen(
-    repository: PersonRepository,
-    onAddPerson: () -> Unit,
+    repository: SpeakerRepository,
+    onAddSpeaker: () -> Unit,
     onRecognize: () -> Unit
 ) {
-    var people by remember { mutableStateOf(emptyList<Person>()) }
+    var speakers by remember { mutableStateOf(emptyList<SpeakerProfile>()) }
 
     LaunchedEffect(Unit) {
-        people = repository.getAllPeople()
+        speakers = repository.getAllSpeakers()
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Voice-Name Memory") })
+            TopAppBar(title = { Text("Known Speakers") })
         },
         floatingActionButton = {
             Column {
-                FloatingActionButton(onClick = onRecognize, modifier = Modifier.padding(bottom = 8.dp)) {
-                    Icon(Icons.Default.Search, contentDescription = "Recognize")
+                FloatingActionButton(
+                    onClick = onRecognize, 
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    containerColor = MaterialTheme.colorScheme.secondary
+                ) {
+                    Icon(Icons.Default.Mic, contentDescription = "Identify")
                 }
-                FloatingActionButton(onClick = onAddPerson) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Person")
+                FloatingActionButton(onClick = onAddSpeaker) {
+                    Icon(Icons.Default.Add, contentDescription = "Add Speaker")
                 }
             }
         }
     ) { padding ->
         LazyColumn(modifier = Modifier.padding(padding).fillMaxSize()) {
-            items(people) { person ->
+            if (speakers.isEmpty()) {
+                item {
+                    Box(Modifier.fillParentMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                        Text("No speakers enrolled yet.")
+                    }
+                }
+            }
+            items(speakers) { speaker ->
                 ListItem(
-                    headlineContent = { Text(person.name) },
-                    supportingContent = { Text("Recorded: ${person.recordedAt}") },
+                    headlineContent = { Text(speaker.name) },
+                    supportingContent = { Text("ID: ${speaker.id}") },
                     trailingContent = {
                         IconButton(onClick = {
-                            repository.deletePerson(person.id)
-                            people = repository.getAllPeople()
+                            repository.deleteSpeaker(speaker.id)
+                            speakers = repository.getAllSpeakers()
                         }) {
                             Icon(Icons.Default.Delete, contentDescription = "Delete")
                         }
